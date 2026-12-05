@@ -1,0 +1,85 @@
+7747d0:      	adrp	x1, 0x391000
+7747d8:      	add	x1, x1, #0x929
+7747e4:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7747e8:      	mov	w8, #0x7d9c             // =32156
+7747ec:      	adrp	x1, 0x391000
+7747f4:      	add	x1, x1, #0x943
+774800:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774804:      	mov	w8, #0x7de0             // =32224
+774808:      	adrp	x1, 0x3a8000
+774810:      	add	x1, x1, #0x14b
+77481c:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774820:      	mov	w8, #0x7de4             // =32228
+774824:      	adrp	x1, 0x37d000
+77482c:      	add	x1, x1, #0x612
+774838:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+77483c:      	mov	w8, #0x7de8             // =32232
+774840:      	adrp	x1, 0x397000
+774848:      	add	x1, x1, #0xa7a
+774854:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774858:      	mov	w8, #0x7dec             // =32236
+77485c:      	adrp	x1, 0x371000
+774864:      	add	x1, x1, #0x854
+774870:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774874:      	mov	w8, #0x7df0             // =32240
+774878:      	adrp	x1, 0x3ad000
+774880:      	add	x1, x1, #0xe1a
+77488c:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774890:      	mov	w8, #0x7df4             // =32244
+774894:      	adrp	x1, 0x397000
+77489c:      	add	x1, x1, #0xa8e
+7748a8:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7748ac:      	mov	w8, #0x7df8             // =32248
+7748b0:      	adrp	x1, 0x37d000
+7748b8:      	add	x1, x1, #0x623
+7748c4:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7748cc:      	adrp	x1, 0x391000
+7748d4:      	add	x1, x1, #0x959
+7748e0:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7748e8:      	adrp	x1, 0x38f000
+7748ec:      	add	x1, x1, #0xd5b
+774900:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774908:      	adrp	x1, 0x399000
+774910:      	add	x1, x1, #0xcd8
+77491c:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774924:      	adrp	x1, 0x39b000
+77492c:      	add	x1, x1, #0xa69
+774938:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774940:      	adrp	x1, 0x3a1000
+774948:      	add	x1, x1, #0xcb5
+774954:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+77495c:      	adrp	x1, 0x37b000
+774968:      	add	x1, x1, #0xaa2
+774978:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+77497c:      	mov	w8, #0x7d70             // =32112
+774980:      	adrp	x1, 0x39d000
+774988:      	add	x1, x1, #0xa5e
+774994:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774998:      	mov	w8, #0x7d6c             // =32108
+77499c:      	adrp	x1, 0x3a4000
+7749a4:      	add	x1, x1, #0x90
+7749b0:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7749b4:      	mov	w8, #0x7d68             // =32104
+7749b8:      	adrp	x1, 0x395000
+7749c0:      	add	x1, x1, #0xb44
+7749cc:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7749e0:      	adrp	x1, 0x37d000
+7749e8:      	add	x1, x1, #0x638
+7749f0:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+7749f4:      	adrp	x21, 0x391000
+7749f8:      	add	x21, x21, #0x30c
+7749fc:      	adrp	x1, 0x3a8000
+774a04:      	add	x1, x1, #0x15c
+774a10:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774a14:      	adrp	x1, 0x389000
+774a1c:      	add	x1, x1, #0xb4e
+774a28:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774a34:      	adrp	x1, 0x3a9000
+774a3c:      	add	x1, x1, #0xff9
+774a50:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774a5c:      	adrp	x1, 0x3a4000
+774a64:      	add	x1, x1, #0x97
+774a78:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>
+774a84:      	adrp	x1, 0x3aa000
+774a8c:      	add	x1, x1, #0xc
+774a9c:      	bl	0xbe7370 <_Z22BGGetPrivateProfileIntPKcS0_i@plt>

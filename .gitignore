@@ -1,0 +1,7 @@
+/apk/
+/orig/
+/out/
+/cmp/
+work/*.dex
+work/lib/
+.idea/
