@@ -6887,7 +6887,7 @@ end
 
 cheatGoldAmt = 1000000
 cheatXpAmt = 500000
-cheatItemCode = 'POTN08'
+cheatItemCode = 'AROW08/20'
 
 cheatAreaDisplayList = {}
 
@@ -6955,30 +6955,14 @@ menu
 		area		614 166 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text			"GODBOW_LABEL"
+		text lua	"'Лук бога'"
 		text style	"button"
 		action		"C:CreateItem('godbow')"
-	}
-	button
-	{
-		area		614 206 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text			"GIVE_GOLD_LABEL"
-		text style	"button"
-		action		"C:AddGold(cheatGoldAmt)"
-	}
-	edit
-	{
-		area		760 206 142 34
-		var		cheatGoldAmt
-		text style	"edit"
-		maxlines	1
 	}
 
 	button
 	{
-		area		614 246 142 34
+		area		614 206 142 34
 		bam			GUIBUTNS
 		sequence	6
 		text			"GIVE_XP_LABEL"
@@ -6987,7 +6971,7 @@ menu
 	}
 	edit
 	{
-		area		760 246 142 34
+		area		760 206 142 34
 		var		cheatXpAmt
 		text style	"edit"
 		maxlines	1
@@ -6998,7 +6982,7 @@ menu
 		area		760 166 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text			"EXPLORE_LABEL"
+		text lua	"'Открыть карту'"
 		text style	"button"
 		action		"C:ExploreArea()"
 	}
@@ -7007,9 +6991,9 @@ menu
 		area		614 6 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'Выполнить'"
+		text lua	"'Сильн. лечение'"
 		text style	"button"
-		action		"if luaEdit and luaEdit ~= '' then updateLuaHistory() saveLuaHistory() Infinity_LuaConsoleInput(luaEditObjectId,luaEditDebugDump) end"
+		action		"C:CreateItem('POTN52')"
 	}
 	button
 	{
@@ -7025,54 +7009,42 @@ menu
 		area		614 46 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'Зелье лечения'"
-		text style	"button"
-		action		"C:CreateItem('POTN08')"
-	}
-	button
-	{
-		area		760 46 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'Сильн. лечение'"
-		text style	"button"
-		action		"C:CreateItem('POTN52')"
-	}
-	button
-	{
-		area		614 86 142 34
-		bam			GUIBUTNS
-		sequence	6
 		text lua	"'День'"
 		text style	"button"
 		action		"C:SetHour(8)"
 	}
 	button
 	{
-		area		760 86 142 34
+		area		760 46 142 34
 		bam			GUIBUTNS
 		sequence	6
 		text lua	"'Ночь'"
 		text style	"button"
 		action		"C:SetHour(22)"
 	}
+	edit
+	{
+		area		614 86 288 34
+		var		cheatItemCode
+		text style	"edit"
+		fill		112 111 111 64
+		maxlines	1
+	}
 	button
 	{
 		area		614 126 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'+10000 золота'"
+		text lua	"'Создать'"
 		text style	"button"
-		action		"C:AddGold(10000)"
+		action		"local s = trim(tostring(cheatItemCode or '')) local code, qty = s:match('^([^/,%s]+)[/,%s]+(%d+)$') if code then C:CreateItem(code, tonumber(qty)) elseif s ~= '' then C:CreateItem(s) end"
 	}
-	button
+	label
 	{
 		area		760 126 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'CHR +1'"
-		text style	"button"
-		action		"for i = 1, 6 do C:Eval('ChangeStat(Player' .. i .. ',CHR,1,ADD)') end"
+		text lua	"'КОД или КОД/кол-во'"
+		text style	"label"
+		text align	center center
 	}
 	button
 	{
@@ -7119,21 +7091,14 @@ menu
 		text style	"button"
 		action		"for i = 1, 6 do C:Eval('ChangeStat(Player' .. i .. ',WIS,1,ADD)') end"
 	}
-	edit
-	{
-		area		904 206 100 34
-		var		cheatItemCode
-		text style	"edit"
-		maxlines	1
-	}
 	button
 	{
-		area		904 246 100 34
+		area		904 206 100 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'Создать'"
+		text lua	"'CHR +1'"
 		text style	"button"
-		action		"C:CreateItem(cheatItemCode)"
+		action		"for i = 1, 6 do C:Eval('ChangeStat(Player' .. i .. ',CHR,1,ADD)') end"
 	}
 
 }
