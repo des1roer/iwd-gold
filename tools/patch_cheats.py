@@ -48,13 +48,34 @@ menu_anchor = re.compile(
 )
 assert len(menu_anchor.findall(data)) == 1
 
+godbow = re.findall(
+    r"\t\tarea\t\t(\d+) (\d+) (\d+) (\d+)\r?\n\t\tbam\t\t\t(\w+)\r?\n"
+    r"\t\tsequence\t6\r?\n\t\ttext\t\t\t\"GODBOW_LABEL\"",
+    data,
+)
+assert len(godbow) == 1, godbow
+explore = re.findall(
+    r"\t\tarea\t\t(\d+) \d+ \d+ \d+\r?\n(?:\t\t[^\r\n]*\r?\n)*?\t\ttext\t\t\t\"EXPLORE_LABEL\"",
+    data,
+)
+assert len(explore) == 1, explore
+
+gx, gy, gw, gh, bam = godbow[0]
+gy, gh = int(gy), int(gh)
+c1, c2, w = int(gx), int(explore[0]), int(gw)
+h = gh if gh <= 34 else 40
+step = h + 6 if gh <= 34 else h
+rows = [gy - 4 * step + i * step for i in range(6)]
+assert rows[0] >= 0, rows
+c3 = c2 + w + 2
+
 
 def button(x, y, w, h, label, action):
     return block([
         "button",
         "{",
         f"\tarea\t\t{x} {y} {w} {h}",
-        "\tbam\t\t\tGUIBUTNS",
+        f"\tbam\t\t\t{bam}",
         "\tsequence\t6",
         f"\ttext lua\t\"'{label}'\"",
         "\ttext style\t\"button\"",
@@ -63,12 +84,12 @@ def button(x, y, w, h, label, action):
     ], "\t")
 
 
-def stat_button(x, y, w, label, stat):
+def stat_button(y, label, stat):
     action = (
         "for i = 1, 6 do "
         f"C:Eval('ChangeStat(Player' .. i .. ',{stat},1,ADD)') end"
     )
-    return button(x, y, w, 34, label, action)
+    return button(c3, y, 100, h, label, action)
 
 
 def edit(x, y, w, h, var):
@@ -103,34 +124,40 @@ create_item = (
 )
 
 extra = (
-    button(614, 6, 142, 34, "Сильн. лечение", "C:CreateItem('POTN52')")
-    + button(760, 6, 142, 34, "Закрыть", "Infinity_PopMenu('cheatConsole') cheatsOpen = 0")
-    + button(614, 46, 142, 34, "День", "C:SetHour(8)")
-    + button(760, 46, 142, 34, "Ночь", "C:SetHour(22)")
-    + edit(614, 86, 288, 34, "cheatItemCode")
-    + button(614, 126, 142, 34, "Создать", create_item)
-    + label(760, 126, 142, 34, "КОД или КОД/кол-во")
-    + stat_button(904, 6, 100, "STR +1", "STR")
-    + stat_button(904, 46, 100, "DEX +1", "DEX")
-    + stat_button(904, 86, 100, "CON +1", "CON")
-    + stat_button(904, 126, 100, "INT +1", "INT")
-    + stat_button(904, 166, 100, "WIS +1", "WIS")
-    + stat_button(904, 206, 100, "CHR +1", "CHR")
+    button(c1, rows[0], w, h, "Сильн. лечение", "C:CreateItem('POTN52')")
+    + button(c2, rows[0], w, h, "Закрыть", "Infinity_PopMenu('cheatConsole') cheatsOpen = 0")
+    + button(c1, rows[1], w, h, "День", "C:SetHour(8)")
+    + button(c2, rows[1], w, h, "Ночь", "C:SetHour(22)")
+    + edit(c1, rows[2], c2 + w - c1, h, "cheatItemCode")
+    + button(c1, rows[3], w, h, "Создать", create_item)
+    + label(c2, rows[3], w, h, "КОД или КОД/кол-во")
+    + "".join(
+        stat_button(rows[i], f"{s} +1", s)
+        for i, s in enumerate(("STR", "DEX", "CON", "INT", "WIS", "CHR"))
+    )
 )
 data = menu_anchor.sub(lambda m: m.group(1) + extra, data)
 
+gold_y = re.findall(
+    r"\t\tarea\t\t\d+ (\d+) \d+ \d+\r?\n(?:\t\t[^\r\n]*\r?\n)*?\t\taction\t\t\"C:AddGold\(cheatGoldAmt\)\"",
+    data,
+)
+assert len(gold_y) == 1, gold_y
 gold_block = re.compile(
-    r"\tbutton\r?\n\t\{\r?\n\t\tarea\t\t614 206 142 34\r?\n(?:\t\t[^\r\n]*\r?\n)*?"
+    r"\tbutton\r?\n\t\{\r?\n(?:\t\t[^\r\n]*\r?\n)*?"
     r"\t\taction\t\t\"C:AddGold\(cheatGoldAmt\)\"\r?\n\t\}\r?\n"
-    r"\tedit\r?\n\t\{\r?\n\t\tarea\t\t760 206 142 34\r?\n\t\tvar\t\tcheatGoldAmt\r?\n"
+    r"\tedit\r?\n\t\{\r?\n(?:\t\t[^\r\n]*\r?\n)*?\t\tvar\t\tcheatGoldAmt\r?\n"
     r"(?:\t\t[^\r\n]*\r?\n)*?\t\}\r?\n"
 )
 assert len(gold_block.findall(data)) == 1
 data = gold_block.sub("", data)
-for x in (614, 760):
-    old = f"\t\tarea\t\t{x} 246 142 34"
-    assert data.count(old) == 1, old
-    data = data.replace(old, f"\t\tarea\t\t{x} 206 142 34")
+
+xp_area = re.compile(
+    r"(\t\tarea\t\t\d+ )\d+( \d+ \d+\r?\n(?:\t\t[^\r\n]*\r?\n)*?"
+    r"\t\t(?:action\t\t\"C:SetCurrentXP\(cheatXpAmt\)\"|var\t\tcheatXpAmt)\r?\n)"
+)
+assert len(xp_area.findall(data)) == 2
+data = xp_area.sub(lambda m: m.group(1) + gold_y[0] + m.group(2), data)
 
 
 def relabel(data, key, label):
@@ -143,4 +170,4 @@ data = relabel(data, "GODBOW_LABEL", "Лук бога")
 data = relabel(data, "EXPLORE_LABEL", "Открыть карту")
 
 open(path, "wb").write(data.encode("utf-8"))
-print("patched")
+print("patched", bam, "cols", c1, c2, c3, "rows", rows, "h", h)
