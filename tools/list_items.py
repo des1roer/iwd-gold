@@ -42,9 +42,18 @@ def main(main_obb, patch_obb, lang):
     for name, bif, idx in res:
         by_bif.setdefault(bif, []).append((name, idx))
     rows = []
-    with zipfile.ZipFile(main_obb) as z:
+    with zipfile.ZipFile(main_obb) as z, zipfile.ZipFile(patch_obb) as zp:
+        available = set(z.namelist())
+        patched = set(zp.namelist())
         for bif_name, items in by_bif.items():
-            bif = z.read(bif_name.replace("\\", "/"))
+            entry = bif_name.replace("\\", "/")
+            if entry in patched:
+                bif = zp.read(entry)
+            elif entry in available:
+                bif = z.read(entry)
+            else:
+                print("missing bif", entry, file=sys.stderr)
+                continue
             bsig, bver, n_files, n_tis, off_files = struct.unpack_from("<4s4sIII", bif, 0)
             index = {}
             for j in range(n_files):

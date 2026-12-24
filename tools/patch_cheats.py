@@ -2,14 +2,68 @@ import re
 import sys
 
 path, items_path = sys.argv[1:3]
+preset = sys.argv[3] if len(sys.argv) > 3 else "iwd"
 data = open(path, "rb").read().decode("utf-8")
 nl = "\r\n" if "\r\n" in data else "\n"
 
-C1, C2, C3 = 614, 760, 904
-W1, W3 = 142, 100
-H = 34
-ROWS = [6, 46, 86, 126, 166, 206, 246]
+PRESETS = {
+    "iwd": {
+        "heal": ("Сильн. лечение", "POTN52", 5),
+        "antidote": ("Противоядие", "POTN20", 5),
+        "ammo": [
+            ("Огн. болты", "SEKOLAH", 80),
+            ("Огн. стрелы +2", "UAROW4A", 80),
+            ("Огн. снаряды +2", "UBULL4A", 80),
+        ],
+    },
+    "bg1": {
+        "heal": ("Улучш. лечение", "POTN52", 5),
+        "antidote": ("Противоядие", "POTN20", 5),
+        "ammo": [
+            ("Болты молний", "BOLT03", 80),
+            ("Огн. стрелы +2", "AROW08", 80),
+            ("Огн. снаряды +1", "BULL07", 80),
+        ],
+    },
+    "bg2": {
+        "heal": ("Макс. исцеление", "POTN55", 5),
+        "antidote": ("Противоядие", "POTN20", 5),
+        "ammo": [
+            ("Болты молний", "BOLT03", 80),
+            ("Огн. стрелы", "AROW08", 80),
+            ("Снаряды +4", "BULL06", 80),
+        ],
+    },
+}
+assert preset in PRESETS, preset
+CHEATS = PRESETS[preset]
+
+MENU_H = 298
 LX, LW = 122, 484
+
+menu_block = re.compile(
+    r"(menu\r?\n\{\r?\n\tname 'cheatMenu'\r?\n)(.*?)(\r?\n\}\r?\n)", re.S
+)
+stock = menu_block.search(data)
+assert stock, "cheatMenu not found"
+stock_buttons = re.findall(
+    r"area\s+(\d+) (\d+) (\d+) (\d+)\r?\n\s*bam\s+(\w+)", stock.group(2)
+)
+assert stock_buttons, "no stock cheat buttons"
+W1, H = int(stock_buttons[0][2]), int(stock_buttons[0][3])
+BAM = stock_buttons[0][4]
+C1 = min(int(b[0]) for b in stock_buttons if int(b[0]) >= 500)
+C2 = C1 + W1 + 4
+C3 = C2 + W1 + 4
+W3 = 100
+STEP = H + 6
+ROWS = [6 + i * STEP for i in range(10) if 6 + i * STEP + H <= MENU_H - 10]
+assert len(ROWS) >= 6, ROWS
+CLOSE_Y = MENU_H - 4 - H
+CREATE_Y = CLOSE_Y - H - 4
+LIST_H = CREATE_Y - 40
+XP_ROW = 2 + (len(CHEATS["ammo"]) + 1) // 2
+assert XP_ROW < len(ROWS), XP_ROW
 
 
 def block(lines, indent):
@@ -21,7 +75,7 @@ def button(x, y, w, h, text, action):
         "button",
         "{",
         f"\tarea\t\t{x} {y} {w} {h}",
-        "\tbam\t\t\tGUIBUTNS",
+        f"\tbam\t\t\t{BAM}",
         "\tsequence\t6",
         f"\ttext lua\t\"{text}\"",
         "\ttext style\t\"button\"",
@@ -89,6 +143,11 @@ def item_list(x, y, w, h):
         "\tscrollbar\t'GUISCRC'",
         "}",
     ], "\t")
+
+
+def give(entry):
+    label_text, code, qty = entry
+    return f"cheatItemGive('{code}', {qty})"
 
 
 def stat_action(stat):
@@ -257,32 +316,30 @@ body = (
         "}",
     ], "\t")
     + edit(LX, 6, LW, 24, "cheatItemFilter")
-    + item_list(LX, 34, LW, 180)
-    + button(LX, 218, W1, H, "'Создать'", "cheatItemCreate()")
-    + edit(LX + 148, 218, 60, H, "cheatItemQty")
-    + label(LX + 214, 218, 270, H, "cheatItemStatus()")
-    + button(LX, 256, W1, H, "'Закрыть'", "Infinity_PopMenu('cheatConsole') cheatsOpen = 0")
-    + label(LX + 148, 256, 336, H, "'фильтр: часть названия или код'")
-    + button(C1, ROWS[0], W1, H, "'Сильн. лечение'", "cheatItemGive('POTN52', 5)")
-    + button(C2, ROWS[0], W1, H, "'Противоядие'", "cheatItemGive('POTN20', 5)")
+    + item_list(LX, 34, LW, LIST_H)
+    + button(LX, CREATE_Y, W1, H, "'Создать'", "cheatItemCreate()")
+    + edit(LX + W1 + 6, CREATE_Y, 60, H, "cheatItemQty")
+    + label(LX + W1 + 72, CREATE_Y, LW - W1 - 72, H, "cheatItemStatus()")
+    + button(LX, CLOSE_Y, W1, H, "'Закрыть'", "Infinity_PopMenu('cheatConsole') cheatsOpen = 0")
+    + label(LX + W1 + 6, CLOSE_Y, LW - W1 - 6, H, "'фильтр: часть названия или код'")
+    + button(C1, ROWS[0], W1, H, f"'{CHEATS['heal'][0]}'", give(CHEATS["heal"]))
+    + button(C2, ROWS[0], W1, H, f"'{CHEATS['antidote'][0]}'", give(CHEATS["antidote"]))
     + button(C1, ROWS[1], W1, H, "'День'", "C:SetHour(8)")
     + button(C2, ROWS[1], W1, H, "'Ночь'", "C:SetHour(22)")
-    + button(C1, ROWS[2], W1, H, "'Огн. болты'", "cheatItemGive('SEKOLAH', 80)")
-    + button(C2, ROWS[2], W1, H, "'Огн. стрелы +2'", "cheatItemGive('UAROW4A', 80)")
-    + button(C1, ROWS[3], W1, H, "'Огн. снаряды +2'", "cheatItemGive('UBULL4A', 80)")
-    + button(C1, ROWS[4], W1, H, "'Опыт'", "C:SetCurrentXP(cheatXpAmt)")
-    + edit(C2, ROWS[4], W1, H, "cheatXpAmt")
+    + "".join(
+        button(C1 if i % 2 == 0 else C2, ROWS[2 + i // 2], W1, H, f"'{a[0]}'", give(a))
+        for i, a in enumerate(CHEATS["ammo"])
+    )
+    + button(C1, ROWS[XP_ROW], W1, H, "'Опыт'", "C:SetCurrentXP(cheatXpAmt)")
+    + edit(C2, ROWS[XP_ROW], W1, H, "cheatXpAmt")
     + "".join(
         button(C3, ROWS[i], W3, H, f"'{s} +1'", stat_action(s))
         for i, s in enumerate(("STR", "DEX", "CON", "INT", "WIS", "CHR"))
     )
 )
 
-menu_block = re.compile(
-    r"(menu\r?\n\{\r?\n\tname 'cheatMenu'\r?\n)(?:.*?)(\r?\n\}\r?\n)", re.S
-)
 assert len(menu_block.findall(data)) == 1
-data = menu_block.sub(lambda m: m.group(1) + body.rstrip(nl) + m.group(2), data, count=1)
+data = menu_block.sub(lambda m: m.group(1) + body.rstrip(nl) + m.group(3), data, count=1)
 
 open(path, "wb").write(data.encode("utf-8"))
 print("patched: items", len(items), "menu bytes", len(body))
