@@ -8723,58 +8723,31 @@ menu
 		area		614 86 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'Болты +2'"
+		text lua	"'Огн. болты'"
 		text style	"button"
-		action		"cheatItemGive('BOLT06', 40)"
+		action		"cheatItemGive('SEKOLAH', 80)"
 	}
 	button
 	{
 		area		760 86 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'Огн. болты'"
+		text lua	"'Огн. стрелы +2'"
 		text style	"button"
-		action		"cheatItemGive('SEKOLAH', 40)"
+		action		"cheatItemGive('UAROW4A', 80)"
 	}
 	button
 	{
 		area		614 126 142 34
 		bam			GUIBUTNS
 		sequence	6
-		text lua	"'Стрелы +2'"
+		text lua	"'Огн. снаряды +2'"
 		text style	"button"
-		action		"cheatItemGive('AROW11', 40)"
-	}
-	button
-	{
-		area		760 126 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'Огн. стрелы +2'"
-		text style	"button"
-		action		"cheatItemGive('UAROW4A', 40)"
+		action		"cheatItemGive('UBULL4A', 80)"
 	}
 	button
 	{
 		area		614 166 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'Лук бога'"
-		text style	"button"
-		action		"C:CreateItem('godbow')"
-	}
-	button
-	{
-		area		760 166 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'Открыть карту'"
-		text style	"button"
-		action		"C:ExploreArea()"
-	}
-	button
-	{
-		area		614 206 142 34
 		bam			GUIBUTNS
 		sequence	6
 		text lua	"'Опыт'"
@@ -8783,29 +8756,11 @@ menu
 	}
 	edit
 	{
-		area		760 206 142 34
+		area		760 166 142 34
 		var		cheatXpAmt
 		text style	"edit"
 		fill		112 111 111 64
 		maxlines	1
-	}
-	button
-	{
-		area		614 246 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'Снаряды +2'"
-		text style	"button"
-		action		"cheatItemGive('BULL03', 40)"
-	}
-	button
-	{
-		area		760 246 142 34
-		bam			GUIBUTNS
-		sequence	6
-		text lua	"'Огн. снаряды +2'"
-		text style	"button"
-		action		"cheatItemGive('UBULL4A', 40)"
 	}
 	button
 	{
