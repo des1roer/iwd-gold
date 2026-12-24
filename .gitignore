@@ -6,3 +6,4 @@ work/*.dex
 work/lib/
 .idea/
 *.7z.*
+work/items_*.tsv
