@@ -34,36 +34,54 @@ PRESETS = {
             ("Снаряды +4", "BULL06", 80),
         ],
     },
+    "pstee": {
+        "heal": ("Свиток лечения", "SPPR601", 5),
+        "antidote": ("Противоядие", "PSCHARM", 5),
+        "ammo": [],
+    },
 }
 assert preset in PRESETS, preset
 CHEATS = PRESETS[preset]
-
-MENU_H = 298
-LX, LW = 122, 484
 
 menu_block = re.compile(
     r"(menu\r?\n\{\r?\n\tname 'cheatMenu'\r?\n)(.*?)(\r?\n\}\r?\n)", re.S
 )
 stock = menu_block.search(data)
 assert stock, "cheatMenu not found"
+body_src = stock.group(2)
+
+panel = re.search(
+    r"area (\d+) (\d+) (\d+) (\d+)\r?\n\s*mosaic '?(\w+)'?", body_src
+)
+assert panel, "cheat menu panel not found"
+PANEL_X, PANEL_Y, PANEL_W, MENU_H = (int(panel.group(i)) for i in range(1, 5))
+MOSAIC = panel.group(5)
+scrollbar = re.search(r"scrollbar\s+'(\w+)'", body_src)
+SCROLLBAR = scrollbar.group(1) if scrollbar else "GUISCRC"
+
 stock_buttons = re.findall(
-    r"area\s+(\d+) (\d+) (\d+) (\d+)\r?\n\s*bam\s+(\w+)", stock.group(2)
+    r"area\s+(\d+) (\d+) (\d+) (\d+)\r?\n\s*bam\s+'?(\w+)'?(\r?\n\s*sequence\s+(\d+))?",
+    body_src,
 )
 assert stock_buttons, "no stock cheat buttons"
-W1, H = int(stock_buttons[0][2]), int(stock_buttons[0][3])
-BAM = stock_buttons[0][4]
-C1 = min(int(b[0]) for b in stock_buttons if int(b[0]) >= 500)
+right = [b for b in stock_buttons if int(b[0]) >= 500] or stock_buttons
+ref = right[0]
+W1, native_h = int(ref[2]), int(ref[3])
+BAM = ref[4]
+SEQUENCE = ref[6] or None
+C1 = min(int(b[0]) for b in right)
 C2 = C1 + W1 + 4
 C3 = C2 + W1 + 4
 W3 = 100
+H = min(native_h, (MENU_H - 46) // 6)
 STEP = H + 6
 ROWS = [6 + i * STEP for i in range(10) if 6 + i * STEP + H <= MENU_H - 10]
-assert len(ROWS) >= 6, ROWS
+assert len(ROWS) >= 6, (ROWS, H)
+LX = 122
+LW = C1 - LX - 8
 CLOSE_Y = MENU_H - 4 - H
 CREATE_Y = CLOSE_Y - H - 4
 LIST_H = CREATE_Y - 40
-XP_ROW = 2 + (len(CHEATS["ammo"]) + 1) // 2
-assert XP_ROW < len(ROWS), XP_ROW
 
 
 def block(lines, indent):
@@ -71,17 +89,21 @@ def block(lines, indent):
 
 
 def button(x, y, w, h, text, action):
-    return block([
+    lines = [
         "button",
         "{",
         f"\tarea\t\t{x} {y} {w} {h}",
         f"\tbam\t\t\t{BAM}",
-        "\tsequence\t6",
+    ]
+    if SEQUENCE:
+        lines.append(f"\tsequence\t{SEQUENCE}")
+    lines += [
         f"\ttext lua\t\"{text}\"",
         "\ttext style\t\"button\"",
         f"\taction\t\t\"{action}\"",
         "}",
-    ], "\t")
+    ]
+    return block(lines, "\t")
 
 
 def edit(x, y, w, h, var, action=None):
@@ -140,7 +162,7 @@ def item_list(x, y, w, h):
         "\trowheight\t18",
         "\ttable\t\t\"cheatItemList\"",
         "\tvar\t\tcheatItemSel",
-        "\tscrollbar\t'GUISCRC'",
+        f"\tscrollbar\t'{SCROLLBAR}'",
         "}",
     ], "\t")
 
@@ -174,22 +196,38 @@ def load_items():
         seen.add(code)
         rows.append((code, name))
     rows.sort(key=lambda r: (r[1].lower(), r[0]))
-    assert len(rows) > 500, len(rows)
+    assert len(rows) > 200, len(rows)
     return rows
 
 
-sidebar_anchor = re.compile(
-    r"(\t\t\te:GetActiveEngine\(\):OnLeftPanelButtonClick\(8\)\r?\n\t\t\"\r?\n\t\}\r?\n)"
-)
+if preset == "pstee":
+    sidebar_anchor = re.compile(
+        r"(\tbutton\r?\n\t\{\r?\n\t\tarea 6 8 52 52\r?\n\t\tbam \"FOOT6\"\r?\n)"
+    )
+    toggle_head = [
+        "button",
+        "{",
+        "\tarea 6 456 52 52",
+        "\ttext lua \"'ЧИТЫ'\"",
+        "\ttext style \"button\"",
+    ]
+    after = False
+else:
+    sidebar_anchor = re.compile(
+        r"(\t\t\te:GetActiveEngine\(\):OnLeftPanelButtonClick\(8\)\r?\n\t\t\"\r?\n\t\}\r?\n)"
+    )
+    toggle_head = [
+        "button",
+        "{",
+        "\tarea 3 454 73 55",
+        "\tenabled \"not e:IsMultiplayer() and worldScreen == e:GetActiveEngine()\"",
+        "\ttext lua \"'ЧИТЫ'\"",
+        "\ttext style \"button\"",
+        "\tclickable lua \"sidebarsGreyed ~= 1\"",
+    ]
+    after = True
 assert len(sidebar_anchor.findall(data)) == 1
-cheat_toggle = block([
-    "button",
-    "{",
-    "\tarea 3 454 73 55",
-    "\tenabled \"not e:IsMultiplayer() and worldScreen == e:GetActiveEngine()\"",
-    "\ttext lua \"'ЧИТЫ'\"",
-    "\ttext style \"button\"",
-    "\tclickable lua \"sidebarsGreyed ~= 1\"",
+cheat_toggle = block(toggle_head + [
     "\taction",
     "\t\"",
     "\t\tif cheatsOpen == 1 then",
@@ -202,7 +240,9 @@ cheat_toggle = block([
     "\t\"",
     "}",
 ], "\t")
-data = sidebar_anchor.sub(lambda m: m.group(1) + cheat_toggle, data)
+data = sidebar_anchor.sub(
+    lambda m: (m.group(1) + cheat_toggle) if after else (cheat_toggle + m.group(1)), data
+)
 
 items = load_items()
 item_rows = "".join(
@@ -300,6 +340,31 @@ lua = (
     + "end" + nl
 )
 
+def right_column():
+    ammo = CHEATS["ammo"]
+    rows = [
+        [("btn", CHEATS["heal"][0], give(CHEATS["heal"])),
+         ("btn", CHEATS["antidote"][0], give(CHEATS["antidote"]))],
+        [("btn", "День", "C:SetHour(8)"), ("btn", "Ночь", "C:SetHour(22)")],
+    ]
+    rows += [
+        [("btn", a[0], give(a)) for a in ammo[i:i + 2]]
+        for i in range(0, len(ammo), 2)
+    ]
+    rows.append([("btn", "Опыт", "C:SetCurrentXP(cheatXpAmt)"), ("edit", "cheatXpAmt")])
+    assert len(rows) <= len(ROWS), (len(rows), len(ROWS))
+    out = ""
+    for row_index, row in enumerate(rows):
+        for col_index, item in enumerate(row):
+            x = C1 if col_index == 0 else C2
+            y = ROWS[row_index]
+            if item[0] == "edit":
+                out += edit(x, y, W1, H, item[1])
+            else:
+                out += button(x, y, W1, H, f"'{item[1]}'", item[2])
+    return out
+
+
 var_anchor = re.compile(r"(cheatGoldAmt = 1000000\r?\ncheatXpAmt = 500000\r?\n)")
 assert len(var_anchor.findall(data)) == 1
 data = var_anchor.sub(lambda m: m.group(1) + nl + lua, data)
@@ -311,8 +376,8 @@ body = (
     + block([
         "label",
         "{",
-        "\tarea 100 0 809 298",
-        "\tmosaic 'GUWBTP30'",
+        f"\tarea {PANEL_X} {PANEL_Y} {PANEL_W} {MENU_H}",
+        f"\tmosaic '{MOSAIC}'",
         "}",
     ], "\t")
     + edit(LX, 6, LW, 24, "cheatItemFilter")
@@ -322,16 +387,7 @@ body = (
     + label(LX + W1 + 72, CREATE_Y, LW - W1 - 72, H, "cheatItemStatus()")
     + button(LX, CLOSE_Y, W1, H, "'Закрыть'", "Infinity_PopMenu('cheatConsole') cheatsOpen = 0")
     + label(LX + W1 + 6, CLOSE_Y, LW - W1 - 6, H, "'фильтр: часть названия или код'")
-    + button(C1, ROWS[0], W1, H, f"'{CHEATS['heal'][0]}'", give(CHEATS["heal"]))
-    + button(C2, ROWS[0], W1, H, f"'{CHEATS['antidote'][0]}'", give(CHEATS["antidote"]))
-    + button(C1, ROWS[1], W1, H, "'День'", "C:SetHour(8)")
-    + button(C2, ROWS[1], W1, H, "'Ночь'", "C:SetHour(22)")
-    + "".join(
-        button(C1 if i % 2 == 0 else C2, ROWS[2 + i // 2], W1, H, f"'{a[0]}'", give(a))
-        for i, a in enumerate(CHEATS["ammo"])
-    )
-    + button(C1, ROWS[XP_ROW], W1, H, "'Опыт'", "C:SetCurrentXP(cheatXpAmt)")
-    + edit(C2, ROWS[XP_ROW], W1, H, "cheatXpAmt")
+    + right_column()
     + "".join(
         button(C3, ROWS[i], W3, H, f"'{s} +1'", stat_action(s))
         for i, s in enumerate(("STR", "DEX", "CON", "INT", "WIS", "CHR"))

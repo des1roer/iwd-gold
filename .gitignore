@@ -7,3 +7,5 @@ work/lib/
 .idea/
 *.7z.*
 work/items_*.tsv
+tools/__pycache__/
+work/pstee/

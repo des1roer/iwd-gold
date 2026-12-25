@@ -1,13 +1,17 @@
+import os
 import struct
 import sys
-import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from obbzip import open_archive
 
 RES_TYPES = {0x408: "MENU", 0x409: "LUA", 0x3f4: "2DA", 0x3f0: "IDS"}
 
 
 def main(obb_path, wanted, out_dir):
     wanted = {w.upper() for w in wanted}
-    with zipfile.ZipFile(obb_path) as z:
+    z = open_archive(obb_path)
+    if True:
         key = z.read("chitin.key")
         sig, ver, n_bif, n_res, off_bif, off_res = struct.unpack_from("<4s4sIIII", key, 0)
         bifs = []
